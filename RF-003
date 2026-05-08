@@ -1,0 +1,33 @@
+"""
+=============================================================================
+RF-003: El sistema debe registrar los muebles fabricados con tipo y cantidad
+=============================================================================
+Autor  : Estudiante de Ing. en Informática
+Versión: 1.0
+- La cantidad debe ser mayor a cero
+- El supervisor debe estar autorizado
+=============================================================================
+"""
+
+muebles = []
+_contador_mueble = 0
+
+def validar_cantidad(texto: str) -> int:
+    try:
+        valor = int(texto.strip())
+    except ValueError:
+        raise ValueError("La cantidad debe ser un número entero")
+    if valor <= 0:
+        raise ValueError("La cantidad debe ser mayor que cero")
+    return valor
+
+def registrar_mueble(tipo: str, cantidad: str) -> dict:
+    global _contador_mueble
+    cantidad_valida = validar_cantidad(cantidad)
+    _contador_mueble += 1
+    registro = {"id": _contador_mueble, "tipo": tipo, "cantidad": cantidad_valida}
+    muebles.append(registro)
+    return registro
+
+def listar_muebles() -> list:
+    return muebles

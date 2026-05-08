@@ -1,0 +1,115 @@
+"""
+=============================================================================
+RF-012: El sistema debe permitir registrar el estado de cada pedido
+=============================================================================
+Autor  : Estudiante de Ing. en Informática
+Versión: 1.0
+- Estados válidos: 1 a 5
+- Cada número corresponde a una categoría definida
+=============================================================================
+"""
+
+# ---------------------------------------------------------------------------
+# 1. CONSTANTES
+# ---------------------------------------------------------------------------
+
+ESTADOS_PEDIDO = {
+    "1": "Pendiente",
+    "2": "En fabricación",
+    "3": "Listo para entregar",
+    "4": "Entregado",
+    "5": "Cancelado",
+}
+
+# ---------------------------------------------------------------------------
+# 2. ALMACENAMIENTO EN MEMORIA
+# ---------------------------------------------------------------------------
+
+pedidos = []
+_contador_id = 0
+
+# ---------------------------------------------------------------------------
+# 3. VALIDACIONES
+# ---------------------------------------------------------------------------
+
+def validar_estado(texto: str) -> str:
+    """
+    Recibe la clave elegida ('1'–'5') y devuelve el nombre del estado.
+    Lanza ValueError si la clave no existe o no es numérica.
+    """
+    texto = texto.strip()
+    if texto not in ESTADOS_PEDIDO:
+        raise ValueError("Estado inválido. Debe ser un número entre 1 y 5.")
+    return ESTADOS_PEDIDO[texto]
+
+# ---------------------------------------------------------------------------
+# 4. LÓGICA DE NEGOCIO
+# ---------------------------------------------------------------------------
+
+def registrar_pedido(estado: str) -> dict:
+    """
+    Crea un pedido con estado inicial.
+    Retorna el pedido creado como diccionario.
+    """
+    global _contador_id
+    _contador_id += 1
+    estado_valido = validar_estado(estado)
+    pedido = {"id": _contador_id, "estado": estado_valido}
+    pedidos.append(pedido)
+    return pedido
+
+def listar_pedidos() -> list:
+    """Retorna todos los pedidos registrados."""
+    return pedidos
+
+# ---------------------------------------------------------------------------
+# 5. INTERFAZ DE CONSOLA
+# ---------------------------------------------------------------------------
+
+def mostrar_menu_estados() -> None:
+    print("\n  Estados de pedido disponibles:")
+    for clave, nombre in ESTADOS_PEDIDO.items():
+        print(f"    {clave}. {nombre}")
+
+def flujo_registrar_pedido() -> None:
+    print("\n--- REGISTRAR PEDIDO ---")
+    mostrar_menu_estados()
+    estado = input("  Ingrese el número del estado: ")
+    try:
+        pedido = registrar_pedido(estado)
+        print(f"✔ Pedido registrado: ID={pedido['id']} Estado={pedido['estado']}")
+    except ValueError as e:
+        print(f"⚠ Error: {e}")
+
+def flujo_listar_pedidos() -> None:
+    print("\n--- LISTADO DE PEDIDOS ---")
+    if not pedidos:
+        print("No hay pedidos registrados")
+    else:
+        for p in pedidos:
+            print(f"ID={p['id']} Estado={p['estado']}")
+
+def menu_pedidos() -> None:
+    opciones = {
+        "1": ("Registrar pedido", flujo_registrar_pedido),
+        "2": ("Listar pedidos", flujo_listar_pedidos),
+        "3": ("Salir", None),
+    }
+    while True:
+        print("\n=== MENÚ DE PEDIDOS ===")
+        for k, (desc, _) in opciones.items():
+            print(f"{k}. {desc}")
+        opcion = input("Seleccione opción: ").strip()
+        if opcion not in opciones:
+            print("⚠ Opción inválida")
+            continue
+        if opciones[opcion][1] is None:
+            break
+        opciones[opcion][1]()
+
+# ---------------------------------------------------------------------------
+# 6. PUNTO DE ENTRADA
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    menu_pedidos()

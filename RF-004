@@ -1,0 +1,116 @@
+"""
+=============================================================================
+RF-004: El sistema debe permitir gestionar pedidos y emitir comprobantes
+=============================================================================
+Autor  : Estudiante de Ing. en Informática
+Versión: 1.0
+- Cada pedido debe tener un ID positivo
+- El estado debe ser un número entre 1 y 5
+- Se debe emitir comprobante asociado al pedido
+=============================================================================
+"""
+
+# ---------------------------------------------------------------------------
+# 1. CONSTANTES
+# ---------------------------------------------------------------------------
+
+ESTADOS_PEDIDO = {
+    "1": "Pendiente",
+    "2": "En fabricación",
+    "3": "Listo para entregar",
+    "4": "Entregado",
+    "5": "Cancelado",
+}
+
+# ---------------------------------------------------------------------------
+# 2. ALMACENAMIENTO
+# ---------------------------------------------------------------------------
+
+pedidos = []
+_contador_id = 0
+
+# ---------------------------------------------------------------------------
+# 3. VALIDACIONES
+# ---------------------------------------------------------------------------
+
+def validar_estado(texto: str) -> str:
+    texto = texto.strip()
+    if texto not in ESTADOS_PEDIDO:
+        raise ValueError("Estado inválido. Debe ser un número entre 1 y 5.")
+    return ESTADOS_PEDIDO[texto]
+
+def validar_id(id_pedido: int) -> int:
+    if id_pedido <= 0:
+        raise ValueError("El ID del pedido debe ser positivo")
+    return id_pedido
+
+# ---------------------------------------------------------------------------
+# 4. LÓGICA DE NEGOCIO
+# ---------------------------------------------------------------------------
+
+def crear_pedido(estado: str) -> dict:
+    global _contador_id
+    _contador_id += 1
+    estado_valido = validar_estado(estado)
+    pedido = {
+        "id": _contador_id,
+        "estado": estado_valido,
+        "comprobante": f"CMP-{_contador_id:04d}"
+    }
+    pedidos.append(pedido)
+    return pedido
+
+def listar_pedidos() -> list:
+    return pedidos
+
+# ---------------------------------------------------------------------------
+# 5. INTERFAZ DE CONSOLA
+# ---------------------------------------------------------------------------
+
+def mostrar_menu_estados():
+    print("\nEstados disponibles:")
+    for clave, nombre in ESTADOS_PEDIDO.items():
+        print(f"{clave}. {nombre}")
+
+def flujo_crear_pedido():
+    print("\n--- CREAR PEDIDO ---")
+    mostrar_menu_estados()
+    estado = input("Ingrese número de estado: ")
+    try:
+        pedido = crear_pedido(estado)
+        print(f"✔ Pedido creado: ID={pedido['id']} Estado={pedido['estado']} Comprobante={pedido['comprobante']}")
+    except ValueError as e:
+        print(f"⚠ Error: {e}")
+
+def flujo_listar_pedidos():
+    print("\n--- LISTADO DE PEDIDOS ---")
+    if not pedidos:
+        print("No hay pedidos registrados")
+    else:
+        for p in pedidos:
+            print(f"ID={p['id']} Estado={p['estado']} Comprobante={p['comprobante']}")
+
+def menu_pedidos():
+    opciones = {
+        "1": ("Crear pedido", flujo_crear_pedido),
+        "2": ("Listar pedidos", flujo_listar_pedidos),
+        "3": ("Salir", None),
+    }
+    while True:
+        print("\n=== MENÚ DE PEDIDOS ===")
+        for k, (desc, _) in opciones.items():
+            print(f"{k}. {desc}")
+        opcion = input("Seleccione opción: ").strip()
+        if opcion not in opciones:
+            print("⚠ Opción inválida")
+            continue
+        if opciones[opcion][1] is None:
+            break
+        opciones[opcion][1]()
+
+# ---------------------------------------------------------------------------
+# 6. PUNTO DE ENTRADA
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    menu_pedidos()
